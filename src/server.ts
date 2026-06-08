@@ -14,7 +14,7 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 
 export function slugify(
   text: string,
@@ -22,10 +22,14 @@ export function slugify(
 ): string {
   const sep = opts.separator ?? '-';
   const lower = opts.lowercase ?? true;
-  const maxLen = opts.maxLength ?? 100;
+  // Clamp to a non-negative integer; a negative cap would make String.slice
+  // count from the end and silently drop trailing characters.
+  const maxLen = Math.max(0, Math.trunc(opts.maxLength ?? 100));
 
-  // NFKD then strip combining marks (Unicode category Mn).
-  let s = text.normalize('NFKD').replace(/[̀-ͯ]/g, '');
+  // NFKD then strip combining marks (Unicode Combining Diacritical Marks,
+  // U+0300–U+036F). Escapes are used instead of literal combining characters
+  // so the source stays robust against encoding/editor mangling.
+  let s = text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
   if (lower) s = s.toLowerCase();
   // Replace anything outside [A-Za-z0-9] with the separator.
   s = s.replace(/[^A-Za-z0-9]+/g, sep);

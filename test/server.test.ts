@@ -36,3 +36,12 @@ test('empty input returns empty string', () => {
 test('all-non-alphanumeric input returns empty', () => {
   assert.equal(slugify('!!!'), '');
 });
+
+test('non-positive max_length yields empty string, not a tail-truncated slug', () => {
+  assert.equal(slugify('alpha beta', { maxLength: 0 }), '');
+  assert.equal(slugify('alpha beta', { maxLength: -5 }), '');
+});
+
+test('strips diacritics with custom separator', () => {
+  assert.equal(slugify('Crème brûlée', { separator: '_' }), 'creme_brulee');
+});
